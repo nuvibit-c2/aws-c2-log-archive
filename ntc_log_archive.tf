@@ -508,6 +508,29 @@ module "ntc_log_archive" {
       enable_access_logging             = true
       access_logging_target_bucket_name = module.ntc_log_archive_access_logging.log_archive_bucket_ids["s3_access_logging"]
       access_logging_target_prefix      = "aws_config/"
+    },
+
+    # =================================================================================================================
+    # WAF LOGS ARCHIVE - WEB APPLICATION FIREWALL TRAFFIC LOGS
+    # =================================================================================================================
+    # WHAT: Request logs of AWS WAF web ACLs in all member accounts
+    # HOW: Web ACLs deliver their logs directly into this bucket through the vended log delivery service
+    #      (delivery.logs.amazonaws.com), the same mechanism as VPC flow logs. No bucket is needed in member accounts.
+    #
+    # REQUIREMENTS:
+    #   • 'bucket_name' must start with 'aws-waf-logs-' (enforced by AWS WAF and validated by the module)
+    #   • Member accounts point 'log_destination_configs' of 'aws_wafv2_web_acl_logging_configuration' directly at
+    #     the ARN of this bucket (e.g. from ntc-parameters: log-archive > log_bucket_arns > waf_logs)
+    #   • Delivery is accepted from all accounts of the organization (aws:SourceOrgID)
+    # =================================================================================================================
+    {
+      region                            = "eu-central-1"
+      bucket_name                       = "aws-waf-logs-c2-archive" # prefix 'aws-waf-logs-' required by WAF
+      archive_type                      = "waf_logs"                # WAF logs delivered directly from member accounts
+      lifecycle_configuration_rules     = local.default_lifecycle_configuration_rules
+      enable_access_logging             = true
+      access_logging_target_bucket_name = module.ntc_log_archive_access_logging.log_archive_bucket_ids["s3_access_logging"]
+      access_logging_target_prefix      = "waf_logs/"
     }
   ]
 }
