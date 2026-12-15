@@ -521,8 +521,6 @@ module "ntc_log_archive" {
     #   • 'bucket_name' must start with 'aws-waf-logs-' (enforced by AWS WAF and validated by the module)
     #   • Member accounts point 'log_destination_configs' of 'aws_wafv2_web_acl_logging_configuration' directly at
     #     the ARN of this bucket (e.g. from ntc-parameters: log-archive > log_bucket_arns > waf_logs)
-    #   • The IAM role that creates the WAF logging configuration needs 'logs:CreateLogDelivery'
-    #     (in addition to 'wafv2:PutLoggingConfiguration')
     #   • Delivery is accepted from all accounts of the organization (aws:SourceOrgID)
     # =================================================================================================================
     {
